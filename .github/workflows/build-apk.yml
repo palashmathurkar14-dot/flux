@@ -1,0 +1,70 @@
+name: Build FLUX Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "assets/FLUX-github-android.zip"
+      - ".github/workflows/build-apk.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Extract FLUX Android project
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f assets/FLUX-github-android.zip
+          mkdir -p /tmp/flux-source
+          unzip -q assets/FLUX-github-android.zip -d /tmp/flux-source
+          PACKAGE_JSON="$(find /tmp/flux-source -type f -name package.json -print -quit)"
+          if [ -z "$PACKAGE_JSON" ]; then
+            echo "package.json was not found inside the source ZIP."
+            exit 1
+          fi
+          PROJECT_DIR="$(dirname "$PACKAGE_JSON")"
+          cp -a "$PROJECT_DIR"/. "$GITHUB_WORKSPACE"/
+          test -d android
+          test -d www
+          test -f capacitor.config.json
+          test -f android/gradlew
+
+      - name: Install JavaScript dependencies
+        run: npm install
+
+      - name: Sync Capacitor Android project
+        run: npx cap sync android
+
+      - name: Build debug APK
+        working-directory: android
+        run: |
+          chmod +x ./gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Upload APK and source ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: FLUX-Android-build
+          path: |
+            android/app/build/outputs/apk/debug/app-debug.apk
+            assets/FLUX-github-android.zip
+          if-no-files-found: error
+          retention-days: 30
