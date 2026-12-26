@@ -1,0 +1,9 @@
+{
+  "appId": "com.flux.standalone",
+  "appName": "FLUX",
+  "webDir": "www",
+  "backgroundColor": "#0b0e11",
+  "android": {
+    "allowMixedContent": false
+  }
+}

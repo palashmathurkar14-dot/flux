@@ -1,0 +1,19 @@
+{
+  "name": "flux-standalone",
+  "version": "1.0.0",
+  "private": true,
+  "description": "FLUX standalone web app + Capacitor Android project (exported from the Perchance generator). No secrets, no API keys in this repo.",
+  "scripts": {
+    "serve": "npx --yes serve www -l 8080",
+    "sync": "npx cap sync android",
+    "android:open": "npx cap open android",
+    "build:debug": "cd android && ./gradlew assembleDebug"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.2.4",
+    "@capacitor/core": "^6.2.4"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.2.4"
+  }
+}
